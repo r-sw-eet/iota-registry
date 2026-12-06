@@ -20,3 +20,12 @@ CLAUDE.md
 
 # Internal planning
 plans/
+
+# Local archives (design prototypes, snapshots)
+archive/
+
+# Private working notes, never published
+/research
+/journal
+/handoff.md
+/HANDOFF.md
