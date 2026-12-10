@@ -1,5 +1,6 @@
 <script setup lang="ts">
 useHead({ title: 'Privacy Policy — IOTA Registry' })
+const imprintLines = String(useRuntimeConfig().public.imprintAddress || '').split('|').map((l) => l.trim()).filter(Boolean)
 </script>
 
 <template>
@@ -106,6 +107,7 @@ useHead({ title: 'Privacy Policy — IOTA Registry' })
       <h2>Contact</h2>
       <p>
         Ralf Süss<br />
+        <template v-for="line in imprintLines" :key="line">{{ line }}<br /></template>
         Germany<br />
         Email: <a href="mailto:hello@iota-registry.org">hello@iota-registry.org</a>
       </p>
