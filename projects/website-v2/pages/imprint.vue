@@ -1,5 +1,6 @@
 <script setup lang="ts">
 useHead({ title: 'Imprint — IOTA Registry' })
+const imprintLines = String(useRuntimeConfig().public.imprintAddress || '').split('|').map((l) => l.trim()).filter(Boolean)
 </script>
 
 <template>
@@ -13,6 +14,7 @@ useHead({ title: 'Imprint — IOTA Registry' })
       <h2>Provider</h2>
       <p>
         Ralf Süss<br />
+        <template v-for="line in imprintLines" :key="line">{{ line }}<br /></template>
         Germany
       </p>
     </section>
@@ -26,6 +28,7 @@ useHead({ title: 'Imprint — IOTA Registry' })
       <h2>Responsible for editorial content</h2>
       <p>
         Ralf Süss<br />
+        <template v-for="line in imprintLines" :key="line">{{ line }}<br /></template>
         Germany
       </p>
     </section>

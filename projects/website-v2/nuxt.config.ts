@@ -26,6 +26,8 @@ export default defineNuxtConfig({
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'https://iota-trade-scanner.net/api/v1',
       commitSha: git.sha,
       commitDate: git.date,
+      // Postal address for the legal pages, lines separated by '|'. Set at build time so it never sits in the repo.
+      imprintAddress: process.env.NUXT_PUBLIC_IMPRINT_ADDRESS || '',
     },
   },
   // Pre-render blog routes with SSR so OG/Twitter meta tags are baked into

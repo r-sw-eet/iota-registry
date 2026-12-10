@@ -58,10 +58,17 @@ jobs:
       # accidentally ship a build that points at a developer's local API
       # (the dev `.env` does just that). The `build-blog-og.mjs` post-build
       # step also asserts no `localhost` URL leaked into the output.
+      # The legal pages need the postal address; it comes from a repo secret, never from the code.
+      - name: Require the imprint address
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: test -n "$NUXT_PUBLIC_IMPRINT_ADDRESS" || { echo "FAIL: secret IMPRINT_ADDRESS is missing"; exit 1; }
+        env:
+          NUXT_PUBLIC_IMPRINT_ADDRESS: ${{ secrets.IMPRINT_ADDRESS }}
       - name: Generate static site
         run: npm run generate
         env:
           NUXT_PUBLIC_API_BASE: https://iota-trade-scanner.net/api/v1
+          NUXT_PUBLIC_IMPRINT_ADDRESS: ${{ secrets.IMPRINT_ADDRESS }}
       - name: Upload built site
         uses: actions/upload-artifact@v7
         with:
