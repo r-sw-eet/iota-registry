@@ -14,7 +14,7 @@ import { EcosystemService } from './ecosystem/ecosystem.service';
  * serial (cursor chain).
  *
  * Usage (in container):
- *   docker exec iota-trade-scanner-api node dist/backfill-tx-counts.js
+ *   docker exec iota-registry-api node dist/backfill-tx-counts.js
  */
 async function main() {
   const logger = new Logger('BackfillTxCounts');

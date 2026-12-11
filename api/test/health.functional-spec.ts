@@ -25,6 +25,6 @@ describe('Health (functional)', () => {
     return request(app.getHttpServer())
       .get('/health')
       .expect(200)
-      .expect({ status: 'ok', service: 'iota-trade-scanner' });
+      .expect({ status: 'ok', service: 'iota-registry' });
   });
 });

@@ -42,7 +42,7 @@ build-api:
 build: build-api
 
 image:
-	docker build -t iota-trade-scanner:latest ./api
+	docker build -t iota-registry:latest ./api
 
 # --- Quality ---
 

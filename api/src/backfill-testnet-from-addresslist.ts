@@ -25,7 +25,7 @@ import { PackageFactDoc } from './ecosystem/schemas/package-fact.schema';
  * cleanup is a separate explicit step once the operator has eyeballed it.
  *
  * Usage:
- *   docker exec iota-trade-scanner-api node dist/backfill-testnet-from-addresslist.js /tmp/tn-gap-canonical.txt
+ *   docker exec iota-registry-api node dist/backfill-testnet-from-addresslist.js /tmp/tn-gap-canonical.txt
  */
 async function main() {
   const logger = new Logger('BackfillTestnet');

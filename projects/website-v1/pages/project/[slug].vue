@@ -192,7 +192,7 @@ function copyToClipboard(text: string) {
             <AttributionText :text="project.team.attribution" />
           </div>
           <p class="text-xs text-[#52525b] pt-2 border-t border-scanner-border-subtle">
-            These are our best-effort attributions, not on-chain facts. The chain gives us module names, package addresses, and deployer addresses; the mapping from those to branded project names is human research. See <a href="https://github.com/r-sw-eet/iota-trade-scanner/blob/main/project-mapping.md" target="_blank" rel="noopener" class="text-scanner-accent hover:underline">project-mapping.md</a> for the full methodology.
+            These are our best-effort attributions, not on-chain facts. The chain gives us module names, package addresses, and deployer addresses; the mapping from those to branded project names is human research. See <a href="https://github.com/r-sw-eet/iota-registry/blob/main/project-mapping.md" target="_blank" rel="noopener" class="text-scanner-accent hover:underline">project-mapping.md</a> for the full methodology.
           </p>
         </div>
       </section>

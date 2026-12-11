@@ -58,14 +58,14 @@ export class AlertsService {
     const subjectPrefix = level === 'critical' ? '[CRITICAL]' : '[ALARM]';
 
     const payload = {
-      sender: { name: 'iota-trade-scanner', email: from },
+      sender: { name: 'iota-registry', email: from },
       to: [{ email: to }],
       subject: `${subjectPrefix} capture duration threshold crossed`,
       textContent: message,
       htmlContent:
         `<p><strong>${subjectPrefix} capture duration threshold crossed</strong></p>` +
         `<pre style="font-family: monospace; background: #f4f4f5; padding: 12px; border-radius: 4px; white-space: pre-wrap;">${escapeHtml(message)}</pre>` +
-        `<p style="font-size: 12px; color: #71717a;">Sent by the iota-trade-scanner API. See <code>plans/plan_tx_count.md § capture wall-clock alarm</code> for threshold definitions.</p>`,
+        `<p style="font-size: 12px; color: #71717a;">Sent by the iota-registry API. See <code>plans/plan_tx_count.md § capture wall-clock alarm</code> for threshold definitions.</p>`,
     };
 
     try {

@@ -4,6 +4,6 @@ import { Controller, Get } from '@nestjs/common';
 export class HealthController {
   @Get()
   check() {
-    return { status: 'ok', service: 'iota-trade-scanner' };
+    return { status: 'ok', service: 'iota-registry' };
   }
 }

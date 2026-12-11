@@ -1,5 +1,5 @@
 {
-  "name": "iota-trade-scanner-api",
+  "name": "iota-registry-api",
   "version": "0.0.0",
   "private": true,
   "description": "IOTA mainnet on-chain data scanner — hype vs reality",

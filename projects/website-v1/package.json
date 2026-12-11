@@ -1,5 +1,5 @@
 {
-  "name": "iota-trade-scanner-web",
+  "name": "iota-registry-web",
   "private": true,
   "type": "module",
   "scripts": {

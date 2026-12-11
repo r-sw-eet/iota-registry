@@ -25,7 +25,7 @@ export const BLOG_POSTS: BlogPost[] = [
     publishedAt: '2026-05-03',
     author: 'Ralf',
     summary:
-      'Personal tool turned community infrastructure: the story behind iota-trade-scanner (now iota-registry) and the "actual numbers" ethos that drives it.',
+      'Personal tool turned community infrastructure: the story behind iota-registry and the "actual numbers" ethos that drives it.',
     previewImage: '/images/its-network_1.png',
     body: `
 I originally built this site for myself.
@@ -36,7 +36,7 @@ A couple of weeks ago I was asking myself the same question I'd been circling fo
 
 So I wrote a scanner. It pages every package on the L1 Move registry, clusters them by deployer, matches known teams, and publishes the result as plain data. Nothing is curated out. Unattributed deployers show up as unattributed. Phishing-spray rows stay visible, just flagged. When on-chain reality doesn't match a public claim, the registry shows the claim *and* the reality side by side — not to pick fights, just because that's the point.
 
-The project started as IOTA Trade Scanner. This site, \`iota-registry.org\`, is the same backend reframed around the word the thing actually wants to be: a *registry*. A public list of every Move package on IOTA L1, every team that ships them, every announcement that hasn't landed on-chain yet, and what we can verify about each of them.
+The project started as a personal trade scanner. This site, \`iota-registry.org\`, is the same backend reframed around the word the thing actually wants to be: a *registry*. A public list of every Move package on IOTA L1, every team that ships them, every announcement that hasn't landed on-chain yet, and what we can verify about each of them.
 
 ### What it is
 

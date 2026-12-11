@@ -585,7 +585,7 @@ const projectTvlChartOptions = {
 
     <div class="p-6 md:p-10 max-w-7xl mx-auto">
       <div class="mb-10">
-        <h1 class="text-3xl font-bold text-scanner-accent mb-1">IOTA Trade Scanner</h1>
+        <h1 class="text-3xl font-bold text-scanner-accent mb-1">IOTA Registry</h1>
         <p class="text-[#71717a] text-sm">Live mainnet data — what's actually happening on-chain</p>
       </div>
 
@@ -1152,7 +1152,7 @@ const projectTvlChartOptions = {
 
           <p class="text-xs text-[#71717a]">
             Want the full technical schema (registry → package matching → team attribution)?
-            <a href="https://github.com/r-sw-eet/iota-trade-scanner#architecture" target="_blank" rel="noopener" class="text-scanner-accent hover:text-scanner-accent-secondary">See the detailed diagram on GitHub ↗</a>
+            <a href="https://github.com/r-sw-eet/iota-registry#architecture" target="_blank" rel="noopener" class="text-scanner-accent hover:text-scanner-accent-secondary">See the detailed diagram on GitHub ↗</a>
           </p>
         </section>
 
@@ -1204,7 +1204,7 @@ const projectTvlChartOptions = {
               <p class="text-xs text-[#52525b] mt-1">Epoch {{ snapshot.epoch }} &middot; Checkpoint {{ formatCompact(snapshot.checkpointCount) }} &middot; Updated {{ new Date(snapshot.timestamp).toLocaleString() }}</p>
             </div>
             <div class="flex items-center gap-4">
-              <a href="https://github.com/r-sw-eet/iota-trade-scanner" target="_blank" rel="noopener" class="flex items-center gap-1.5 text-sm text-[#52525b] hover:text-scanner-accent transition-colors">
+              <a href="https://github.com/r-sw-eet/iota-registry" target="_blank" rel="noopener" class="flex items-center gap-1.5 text-sm text-[#52525b] hover:text-scanner-accent transition-colors">
                 <FontAwesomeIcon :icon="['fab', 'github']" class="w-4 h-4" aria-hidden="true" />
                 GitHub
               </a>

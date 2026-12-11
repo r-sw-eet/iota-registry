@@ -14,7 +14,7 @@ describe('HealthController', () => {
   it('returns status ok', () => {
     expect(controller.check()).toEqual({
       status: 'ok',
-      service: 'iota-trade-scanner',
+      service: 'iota-registry',
     });
   });
 });

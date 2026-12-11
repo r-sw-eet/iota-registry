@@ -9,7 +9,7 @@ import { EcosystemService } from './ecosystem/ecosystem.service';
  * collection. Resumable — re-running picks up from the last saved cursor.
  *
  * Usage (in container):
- *   docker exec iota-trade-scanner-api node dist/backfill-senders.js
+ *   docker exec iota-registry-api node dist/backfill-senders.js
  */
 async function main() {
   const logger = new Logger('BackfillSenders');

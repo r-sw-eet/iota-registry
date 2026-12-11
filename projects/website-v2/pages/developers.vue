@@ -5,7 +5,7 @@ const sources = [
   { label: 'IOTA GraphQL', desc: 'Public mainnet GraphQL endpoint — events, packages, epochs.', href: 'https://graphql.mainnet.iota.cafe' },
   { label: 'DefiLlama — IOTA', desc: 'TVL and protocol data for IOTA L1 + IOTA EVM chains.', href: 'https://defillama.com/chain/IOTA' },
   { label: 'IOTA on GitHub', desc: 'Source code for the IOTA node, SDKs, and ecosystem tools.', href: 'https://github.com/iotaledger' },
-  { label: 'iota-trade-scanner source', desc: 'Full source, match rules, and team registry for this site.', href: 'https://github.com/suess-ralf/iota-trade-scanner' },
+  { label: 'iota-registry source', desc: 'Full source, match rules, and team registry for this site.', href: 'https://github.com/r-sw-eet/iota-registry' },
 ]
 
 const registryEndpoints = [

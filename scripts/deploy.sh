@@ -3,12 +3,12 @@ set -euo pipefail
 
 # Serialize concurrent deploys so two CI runs can't race on docker recreate
 # (see: mid-recreate container-name collisions producing orphan `<hash>_<name>` containers).
-LOCK=/tmp/iota-trade-scanner-deploy.lock
+LOCK=/tmp/iota-registry-deploy.lock
 exec 200>"$LOCK"
 flock 200
 
-SRC=/opt/iota-trade-scanner-src
-COMPOSE_DIR=/opt/iota-trade-scanner
+SRC=/opt/iota-registry-src
+COMPOSE_DIR=/opt/iota-registry
 
 echo "==> Pulling latest source"
 cd "$SRC"
@@ -25,11 +25,11 @@ HAS_WEBSITE=$(grep -Eq '(^| )website( |$)' <<<" $SERVICES " && echo 1 || echo 0)
 
 echo "==> Services present: $SERVICES"
 echo "==> Building API image"
-docker build -t iota-trade-scanner-api:latest "$SRC/api"
+docker build -t iota-registry-api:latest "$SRC/api"
 
 if [[ "$HAS_WEBSITE" == "1" ]]; then
   echo "==> Building website image"
-  docker build -t iota-trade-scanner-website:latest "$SRC/website"
+  docker build -t iota-registry-website:latest "$SRC/website"
 fi
 
 # Wait-for-quiet: before killing the running API container, check whether
@@ -48,15 +48,15 @@ fi
 # Disable entirely with DEPLOY_WAIT_MAX_MIN=0 in the environment (e.g.
 # emergency deploys that MUST land immediately).
 DEPLOY_WAIT_MAX_MIN=${DEPLOY_WAIT_MAX_MIN:-50}
-if [[ "$DEPLOY_WAIT_MAX_MIN" -gt 0 ]] && docker ps --format '{{.Names}}' | grep -q '^iota-trade-scanner-api$'; then
-  MONGODB_URI=$(docker exec iota-trade-scanner-api printenv MONGODB_URI 2>/dev/null || true)
+if [[ "$DEPLOY_WAIT_MAX_MIN" -gt 0 ]] && docker ps --format '{{.Names}}' | grep -q '^iota-registry-api$'; then
+  MONGODB_URI=$(docker exec iota-registry-api printenv MONGODB_URI 2>/dev/null || true)
   if [[ -n "$MONGODB_URI" ]]; then
     echo "==> Checking for in-flight capture (wait up to ${DEPLOY_WAIT_MAX_MIN}min)"
     DEADLINE=$(( $(date +%s) + DEPLOY_WAIT_MAX_MIN * 60 ))
     while true; do
       # Query held locks via the running container's existing mongosh access.
       # Output is "HELD" if any lock's `lockedUntil` is in the future, else "QUIET".
-      STATE=$(docker exec iota-trade-scanner-api node -e "
+      STATE=$(docker exec iota-registry-api node -e "
         const { MongoClient } = require('mongodb');
         (async () => {
           const client = new MongoClient(process.env.MONGODB_URI);
@@ -92,10 +92,10 @@ else
   docker compose rm -fs api 2>/dev/null || true
 fi
 # Defensive: catch mid-recreate renamed orphans from prior failed deploys
-# (e.g. "6f1f59bb270d_iota-trade-scanner-api") that compose no longer tracks.
-docker ps -aq --filter 'name=iota-trade-scanner-api' | xargs -r docker rm -f 2>/dev/null || true
+# (e.g. "6f1f59bb270d_iota-registry-api") that compose no longer tracks.
+docker ps -aq --filter 'name=iota-registry-api' | xargs -r docker rm -f 2>/dev/null || true
 if [[ "$HAS_WEBSITE" == "1" ]]; then
-  docker ps -aq --filter 'name=iota-trade-scanner-website' | xargs -r docker rm -f 2>/dev/null || true
+  docker ps -aq --filter 'name=iota-registry-website' | xargs -r docker rm -f 2>/dev/null || true
 fi
 
 echo "==> Starting containers"
@@ -115,7 +115,7 @@ else
   # Scanner host has no host-side port binding; health-check from inside
   # the container instead. If the container is running and unhealthy after
   # 5s we'll still see it via the next CI run.
-  docker exec iota-trade-scanner-api node -e "fetch('http://localhost:3004/api/v1/health').then(r=>{process.exit(r.ok?0:1)}).catch(()=>process.exit(1))" \
+  docker exec iota-registry-api node -e "fetch('http://localhost:3004/api/v1/health').then(r=>{process.exit(r.ok?0:1)}).catch(()=>process.exit(1))" \
     && echo "API (worker) healthy"
 fi
 
