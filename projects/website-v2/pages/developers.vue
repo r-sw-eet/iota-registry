@@ -86,7 +86,7 @@ async function copy(idx: number, text: string) {
 
     <div class="section">
       <h2>Registry API</h2>
-      <p class="sub">Base URL: <code>https://iota-trade-scanner.net/api/v1</code></p>
+      <p class="sub">Base URL: <code>https://iota-registry.org/api/v1</code></p>
       <table class="api-table">
         <tbody>
           <tr v-for="ep in registryEndpoints" :key="ep.path">

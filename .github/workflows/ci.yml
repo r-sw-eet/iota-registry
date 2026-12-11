@@ -71,7 +71,7 @@ jobs:
       - name: Generate static site
         run: npm run generate
         env:
-          NUXT_PUBLIC_API_BASE: https://iota-trade-scanner.net/api/v1
+          NUXT_PUBLIC_API_BASE: https://iota-registry.org/api/v1
           NUXT_PUBLIC_IMPRINT_ADDRESS: ${{ secrets.IMPRINT_ADDRESS }}
       - name: Upload built site
         uses: actions/upload-artifact@v7
@@ -121,7 +121,7 @@ jobs:
             echo "FAIL: localhost apiBase made it to prod"
             exit 1
           fi
-          api_health=$(curl -fsS -o /dev/null -w '%{http_code}' https://iota-trade-scanner.net/api/v1/health || true)
+          api_health=$(curl -fsS -o /dev/null -w '%{http_code}' https://iota-registry.org/api/v1/health || true)
           echo "API /health: HTTP $api_health"
           if [ "$api_health" != "200" ]; then
             echo "FAIL: api health check failed"

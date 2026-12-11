@@ -10,7 +10,7 @@ import { Injectable, Logger } from '@nestjs/common';
  * Required environment for activation:
  *   - `BREVO_API_KEY`    — secret from https://app.brevo.com
  *   - `ALERT_EMAIL_TO`   — recipient; defaults to the project owner's address
- *   - `ALERT_EMAIL_FROM` — sender; defaults to `alerts@iota-trade-scanner.net`
+ *   - `ALERT_EMAIL_FROM`: sender; defaults to `alerts@iota-registry.org`
  *     (must be a verified domain in Brevo, or Brevo rejects the send)
  *
  * Dedup: keeps a per-level timestamp in-memory and skips sends that fire
@@ -54,7 +54,7 @@ export class AlertsService {
     }
 
     const to = process.env.ALERT_EMAIL_TO ?? 'hello@iota-registry.org';
-    const from = process.env.ALERT_EMAIL_FROM ?? 'alerts@iota-trade-scanner.net';
+    const from = process.env.ALERT_EMAIL_FROM ?? 'alerts@iota-registry.org';
     const subjectPrefix = level === 'critical' ? '[CRITICAL]' : '[ALARM]';
 
     const payload = {

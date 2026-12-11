@@ -23,7 +23,7 @@ export default defineNuxtConfig({
   ],
   runtimeConfig: {
     public: {
-      apiBase: process.env.NUXT_PUBLIC_API_BASE || 'https://iota-trade-scanner.net/api/v1',
+      apiBase: process.env.NUXT_PUBLIC_API_BASE || 'https://iota-registry.org/api/v1',
       commitSha: git.sha,
       commitDate: git.date,
       // Postal address for the legal pages, lines separated by '|'. Set at build time so it never sits in the repo.

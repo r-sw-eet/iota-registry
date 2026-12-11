@@ -8,6 +8,6 @@ Components and code paths pulled out of the website-v2 build for the 2026-05-05 
 
 ## L2 (in-place gating, no file moves)
 
-L2 projects are gated out of the active surface in `pages/index.vue` (`ecosystem.l2` reads replaced with `[]`, L2 filter button removed). The api still emits `l2[]` in the `/ecosystem` response — the legacy `iota-trade-scanner.net` site still consumes it. No api/code changes were made.
+L2 projects are gated out of the active surface in `pages/index.vue` (`ecosystem.l2` reads replaced with `[]`, L2 filter button removed). The api still emits `l2[]` in the `/ecosystem` response, which the archived v1 site consumed. No api/code changes were made.
 
 To restore L2 in v2: revert the `pages/index.vue` edits that touched `ecosystem.value?.l2` and the `<button … L2 …>` lines.

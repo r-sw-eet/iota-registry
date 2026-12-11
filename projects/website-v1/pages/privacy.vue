@@ -38,7 +38,7 @@ useHead({ title: 'Privacy Policy — IOTA Trade Scanner' })
           <li>Receive your personal data in a structured, commonly used and machine-readable format, and transmit it to another controller ("data portability") (Art. 20 GDPR)</li>
           <li>Object to processing based on our legitimate interests (Art. 21 (1) GDPR)</li>
         </ul>
-        <p class="mt-3">To exercise any of these rights, please contact us at hello@iota-trade-scanner.net.</p>
+        <p class="mt-3">To exercise any of these rights, please contact us at hello@iota-registry.org.</p>
       </section>
 
       <section>
@@ -106,7 +106,7 @@ useHead({ title: 'Privacy Policy — IOTA Trade Scanner' })
         <p>
           Ralf Süss<br />
           Germany<br />
-          Email: hello@iota-trade-scanner.net
+          Email: hello@iota-registry.org
         </p>
       </section>
     </div>

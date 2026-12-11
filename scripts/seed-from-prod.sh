@@ -8,7 +8,7 @@
 # (controller returns the latest by createdAt).
 set -euo pipefail
 
-PROD_URL="${PROD_URL:-https://iota-trade-scanner.net/api/v1/ecosystem}"
+PROD_URL="${PROD_URL:-https://iota-registry.org/api/v1/ecosystem}"
 MONGO_CONTAINER="${MONGO_CONTAINER:-scanner-mongodb}"
 DB_NAME="${DB_NAME:-scanner}"
 # Set SCAN_UNATTRIBUTED=1 to also run the (~5 min) GraphQL scan that

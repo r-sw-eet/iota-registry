@@ -21,7 +21,7 @@ useHead({ title: 'Imprint — IOTA Trade Scanner' })
       <section>
         <h2 class="text-base font-semibold text-[#f4f4f5] mb-2">Contact</h2>
         <p>
-          E-Mail: hello@iota-trade-scanner.net
+          E-Mail: hello@iota-registry.org
         </p>
       </section>
 

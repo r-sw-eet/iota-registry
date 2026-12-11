@@ -35,7 +35,7 @@ const template = readFileSync(join(OUT, '200.html'), 'utf8')
 if (/apiBase:"http:\/\/localhost/.test(template)) {
   throw new Error(
     'build-blog-og: localhost apiBase detected in 200.html. ' +
-    'Re-run with NUXT_PUBLIC_API_BASE=https://iota-trade-scanner.net/api/v1 ' +
+    'Re-run with NUXT_PUBLIC_API_BASE=https://iota-registry.org/api/v1 ' +
     'before rsyncing to prod.',
   )
 }
