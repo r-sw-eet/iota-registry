@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'Privacy Policy — IOTA Registry' })
+useHead({ title: 'Privacy Policy - IOTA Registry' })
 </script>
 
 <template>

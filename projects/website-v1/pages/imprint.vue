@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'Imprint — IOTA Registry' })
+useHead({ title: 'Imprint - IOTA Registry' })
 </script>
 
 <template>

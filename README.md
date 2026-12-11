@@ -7,7 +7,7 @@
 
 On-chain data analytics dashboard for the IOTA mainnet. Tracks real network activity and monitors 40+ ecosystem projects.
 
-> Formerly **IOTA Registry**; rebranded 2026-05-05 alongside the v2 launch. Codebase still lives under the `iota-registry` directory name on disk; rename pending (tracked in `plans/v2-todo.md`).
+> Rebranded 2026-05-05 alongside the v2 launch.
 
 > ⚠️ **Work in progress** — this project is under active development. Data may contain errors and breaking changes can happen at any time. If you're a developer and specifics about your team, project, or dApp are missing, please contact [hello@iota-registry.org](mailto:hello@iota-registry.org).
 
