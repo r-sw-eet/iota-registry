@@ -50,12 +50,13 @@ export class ModuleMetrics {
    *     walk from genesis and populate it),
    *   - the module has emitted zero events ever (no cursor exists),
    *   - the previous tick errored before pagination produced a cursor.
-   * Append-only events on a finalized chain mean a stored cursor is
-   * always safe to resume from — old events never disappear, never
-   * change order, never re-cursor. See `plans/limits.md` § Events
-   * pagination for the empirical probe.
+   * Event order never changes, but the indexer rejects a cursor after
+   * about 30 days; `countEvents` then re-anchors it.
    */
   @Prop({ type: String, default: null }) eventsCursor!: string | null;
+
+  /** True if events were pruned before they were counted, so `events` stays a floor for good. */
+  @Prop({ default: false }) eventsGap?: boolean;
 
   /**
    * Unique sender addresses seen across this (package, module). Derived at

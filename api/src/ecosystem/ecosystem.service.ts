@@ -353,6 +353,14 @@ interface PackageInfo {
   } | null;
 }
 
+/** What the previous tick stored for one module, used to resume `countEvents`. */
+interface PreviousModuleState {
+  events: number;
+  eventsCursor: string | null;
+  eventsCapped: boolean;
+  eventsGap: boolean;
+}
+
 /**
  * Per-sub-probe wall-clock accumulator for `probeOnePackage`. Optional
  * caller-supplied; populated in place. Pipeline B aggregates one of these
@@ -1795,18 +1803,16 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
    */
   private static readonly GRAPHQL_MAX_ATTEMPTS = 3;
   private static readonly GRAPHQL_RETRYABLE_RE =
-    /timed? ?out|timeout|ECONNRESET|ETIMEDOUT|socket hang up|5\d\d|\b429\b|too many requests/i;
+    /timed? ?out|timeout|ECONNRESET|ETIMEDOUT|socket hang up|\b5\d\d\b|\b429\b|too many requests/i;
   /** Rate limiting needs a longer wait than a transient socket fault - backing off 2s just re-trips it. */
   private static readonly GRAPHQL_RATE_LIMIT_RE = /\b429\b|too many requests/i;
   /**
-   * Rejections that condemn a *stored* cursor rather than the query. Two
-   * observed families: a pruned checkpoint ("Indexer failed to read PostgresDB
-   * with error: `Record not found`") and an unreadable cursor string
-   * ("Failed to parse \"String\": Invalid padding"). Both freeze a module
-   * forever if the cursor is kept, so both must trigger a genesis re-walk.
+   * Rejections that condemn a *stored* cursor rather than the query: a pruned
+   * checkpoint (worded "Record not found" or "has been pruned") or an unreadable
+   * string ("Failed to parse"). The module must be re-anchored, see `reanchorEvents`.
    */
   private static readonly STALE_CURSOR_RE =
-    /record not found|invalid cursor|cursor not found|unknown cursor|failed to parse/i;
+    /record not found|has been pruned|invalid cursor|cursor not found|unknown cursor|failed to parse/i;
 
   private async graphql(query: string): Promise<any> {
     const url = this.graphqlUrlContext.getStore() ?? this.graphqlUrl;
@@ -2041,13 +2047,13 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
    *
    * Cursor *validity* is a separate matter, and is bounded: a consistent
    * cursor embeds the checkpoint it was made at, and resuming from one that
-   * has aged out of the indexer's window is rejected. When that happens the
-   * cursor is discarded and the module re-walks from genesis.
+   * has aged out of the indexer's window is rejected. When that happens
+   * `reanchorEvents` recovers a live cursor without lowering the count.
    */
   private async countEvents(
     emittingModule: string,
     opts: { prevCount?: number; prevCursor?: string | null; maxPages?: number } = {},
-  ): Promise<{ count: number; cursor: string | null; capped: boolean }> {
+  ): Promise<{ count: number; cursor: string | null; capped: boolean; reanchored?: boolean }> {
     const prevCursor = opts.prevCursor ?? null;
     // CRITICAL: `prevCount` is only valid when paired with `prevCursor`.
     // Without a cursor we walk from genesis — adding the prior count
@@ -2087,22 +2093,14 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
         if (!data.events.pageInfo.hasNextPage) return { count: total, cursor, capped: false };
       } catch (e) {
         const msg = (e as Error)?.message ?? '';
-        // A *stored* cursor whose checkpoint aged out rejects on the first page.
-        // Do NOT rebuild by walking from genesis: the indexer prunes events
-        // (a null-cursor walk on mainnet started at 2026-07-07, measured
-        // 2026-08-05), so a "genesis" walk returns only the retained window and
-        // would overwrite a true cumulative total with a fraction of it. Hold
-        // the last known count and flag it; the cursor needs re-anchoring by
-        // another route.
+        // Never rebuild from zero here: the indexer keeps only ~30 days of
+        // events, so a fresh walk would replace the total with a fraction of it.
         if (fetched === 0 && prevCursor && EcosystemService.STALE_CURSOR_RE.test(msg)) {
-          this.logger.warn(
-            `countEvents ${emittingModule}: stored cursor is dead (${msg}) - holding ${total} as a floor, cursor needs re-anchoring`,
-          );
-        } else {
-          this.logger.warn(
-            `countEvents ${emittingModule}: aborted after ${fetched} page(s) (${msg}) - reporting ${total} as a floor`,
-          );
+          return this.reanchorEvents(emittingModule, prevCount, prevCursor);
         }
+        this.logger.warn(
+          `countEvents ${emittingModule}: aborted after ${fetched} page(s) (${msg}) - reporting ${total} as a floor`,
+        );
         bailed = true;
         break;
       }
@@ -2112,6 +2110,67 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
     // observed. That invariant is why the walk must never reset `total` to 0 -
     // doing so is what let a pruned-window walk overwrite a cumulative figure.
     return { count: total, cursor, capped: bailed || pageCount >= maxPages * 50 };
+  }
+
+  /** Page budget of one re-anchor walk; a longer backlog continues from the new cursor on the next tick. */
+  private static readonly REANCHOR_MAX_PAGES = 2000;
+
+  /** Chain position inside an event cursor (base64 JSON `{tx, e, c}`), or null when it is unreadable. */
+  private static eventCursorPosition(cursor: string): { tx: number; e: number } | null {
+    try {
+      const { tx, e } = JSON.parse(Buffer.from(cursor, 'base64').toString('utf8'));
+      return Number.isInteger(tx) && Number.isInteger(e) ? { tx, e } : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Recover a module whose stored cursor the indexer rejects. Walks the
+   * retained events and adds only those after the stored position, so the
+   * count never drops and nothing is counted twice.
+   */
+  private async reanchorEvents(
+    emittingModule: string,
+    prevCount: number,
+    prevCursor: string,
+  ): Promise<{ count: number; cursor: string; capped: boolean; reanchored?: boolean }> {
+    let count = prevCount;
+    let cursor = prevCursor;
+    const anchor = EcosystemService.eventCursorPosition(prevCursor);
+    if (!anchor) {
+      this.logger.warn(`reanchorEvents ${emittingModule}: stored cursor is unreadable - holding ${count} as a floor`);
+      return { count, cursor, capped: true };
+    }
+
+    let after: string | null = null;
+    for (let i = 0; i < EcosystemService.REANCHOR_MAX_PAGES; i++) {
+      const afterClause: string = after ? `, after: "${after}"` : '';
+      try {
+        const data: any = await this.graphql(`{
+          events(filter: { emittingModule: "${emittingModule}" }, first: 50${afterClause}) {
+            edges { cursor }
+            pageInfo { hasNextPage endCursor }
+          }
+        }`);
+        for (const edge of data.events.edges as Array<{ cursor: string }>) {
+          const position = EcosystemService.eventCursorPosition(edge.cursor);
+          if (!position) throw new Error('unreadable event cursor in response');
+          if (position.tx > anchor.tx || (position.tx === anchor.tx && position.e > anchor.e)) {
+            count++;
+            cursor = edge.cursor;
+          }
+        }
+        if (!data.events.pageInfo.hasNextPage) return { count, cursor, capped: false, reanchored: true };
+        after = data.events.pageInfo.endCursor;
+      } catch (e) {
+        this.logger.warn(
+          `reanchorEvents ${emittingModule}: stopped early (${(e as Error).message}) - reporting ${count} as a floor`,
+        );
+        break;
+      }
+    }
+    return { count, cursor, capped: true, reanchored: true };
   }
 
   /**
@@ -3821,7 +3880,7 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
    */
   private async loadPreviousModuleStates(
     network: 'mainnet' | 'testnet' | 'devnet',
-  ): Promise<Map<string, { events: number; eventsCursor: string | null }>> {
+  ): Promise<Map<string, PreviousModuleState>> {
     const rows = (await this.pkgFactModel
       .aggregate([
         { $match: { network } },
@@ -3834,12 +3893,14 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
         },
       ])
       .exec()) as Array<{ _id: string; moduleMetrics: ModuleMetrics[] }>;
-    const map = new Map<string, { events: number; eventsCursor: string | null }>();
+    const map = new Map<string, PreviousModuleState>();
     for (const row of rows) {
       for (const mm of row.moduleMetrics ?? []) {
         map.set(`${row._id}::${mm.module}`, {
           events: mm.events ?? 0,
           eventsCursor: mm.eventsCursor ?? null,
+          eventsCapped: mm.eventsCapped ?? false,
+          eventsGap: mm.eventsGap ?? false,
         });
       }
     }
@@ -4932,7 +4993,7 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
      * testnet skips countEvents entirely so the map is unused there.
      * Empty / missing entry on a module → first-time bootstrap walk.
      */
-    previousModuleStates?: Map<string, { events: number; eventsCursor: string | null }>,
+    previousModuleStates?: Map<string, PreviousModuleState>,
   ): Promise<PackageFact> {
     const deployer = pkg.previousTransactionBlock?.sender?.address?.toLowerCase() ?? null;
     const modules = (pkg.modules?.nodes || []).map((m) => m.name);
@@ -5017,6 +5078,7 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
       // already have, that'd force a full bootstrap walk next tick.
       const prev = previousModuleStates?.get(emittingModule);
       let eventsCursor: string | null = prev?.eventsCursor ?? null;
+      let eventsGap = prev?.eventsGap ?? false;
       if (!isTestnet) {
         const tCount = Date.now();
         const counted = await this.countEvents(emittingModule, {
@@ -5027,7 +5089,9 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
         if (timings) timings.countEventsMs += dt;
         countEventsForThisPackageMs += dt;
         events = counted.count;
-        eventsCapped = counted.capped;
+        // A count that was already a floor before re-anchoring may have lost events for good.
+        eventsGap ||= Boolean(counted.reanchored && prev?.eventsCapped);
+        eventsCapped = counted.capped || eventsGap;
         eventsCursor = counted.cursor;
       }
       let uniqueSenders = 0;
@@ -5050,6 +5114,7 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
         events,
         eventsCapped,
         eventsCursor,
+        eventsGap,
         uniqueSenders,
         entryFunctions: entryFunctionsByModule.get(mod) ?? [],
         eventTypes,
@@ -5254,7 +5319,7 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
      * stored cursor instead of paginating from genesis. Empty / missing
      * entry → first-time bootstrap walk.
      */
-    previousModuleStates?: Map<string, { events: number; eventsCursor: string | null }>;
+    previousModuleStates?: Map<string, PreviousModuleState>;
   }): Promise<{
     probed: PackageFact[];
     nextCursor: string | null;
@@ -5415,7 +5480,7 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
     deadlineMs: number,
     displayByPackage: Map<string, Array<{ key: string; value: string }>>,
     subProbeTimings?: SubProbeTimings,
-    previousModuleStates?: Map<string, { events: number; eventsCursor: string | null }>,
+    previousModuleStates?: Map<string, PreviousModuleState>,
   ): Promise<{ probed: PackageFact[]; exhaustedCandidates: boolean; deadlineHit: boolean }> {
     const probed: PackageFact[] = [];
     if (Date.now() >= deadlineMs) {

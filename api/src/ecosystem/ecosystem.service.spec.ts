@@ -4527,6 +4527,76 @@ describe('EcosystemService', () => {
       expect(r).toEqual({ count: 50, cursor: 'c1', capped: true });
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
+
+    describe('re-anchoring a stored cursor the indexer has pruned', () => {
+      const PRUNED =
+        'Requested data has been pruned: checkpoint 136015658 the query is viewed at has been pruned, data is available from checkpoint 222573226';
+      const at = (tx: number, e = 0, c = 1) => Buffer.from(JSON.stringify({ tx, e, c })).toString('base64');
+      const reject = (message: string) => ({ json: async () => ({ errors: [{ message }] }) });
+      const page = (cursors: string[], hasNextPage = false) => ({
+        json: async () => ({
+          data: {
+            events: {
+              edges: cursors.map((cursor) => ({ cursor })),
+              pageInfo: { hasNextPage, endCursor: cursors[cursors.length - 1] ?? null },
+            },
+          },
+        }),
+      });
+
+      it('adds only the events after the stored position and moves the cursor to the newest one', async () => {
+        fetchMock
+          .mockResolvedValueOnce(reject(PRUNED))
+          .mockResolvedValueOnce(page([at(90), at(100, 1), at(100, 2)], true))
+          .mockResolvedValueOnce(page([at(101), at(102)]));
+        const r = await count('0xpkg::mod', { prevCount: 1000, prevCursor: at(100, 1) });
+        expect(r).toEqual({ count: 1003, cursor: at(102), capped: false, reanchored: true });
+        expect(fetchMock.mock.calls[1][1].body).not.toMatch(/after:/);
+        expect(fetchMock.mock.calls[2][1].body).toContain(at(100, 2));
+      });
+
+      it('does not retry a pruned-cursor error whose checkpoint numbers contain a 5xx-like run', async () => {
+        fetchMock.mockResolvedValue(reject(PRUNED));
+        await expect((service as any).graphql('{ ok }')).rejects.toThrow(/pruned/);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('keeps count and cursor of a silent module with no retained events', async () => {
+        fetchMock.mockResolvedValueOnce(reject(PRUNED)).mockResolvedValueOnce(page([]));
+        const r = await count('0xpkg::mod', { prevCount: 1_484_566, prevCursor: at(100) });
+        expect(r).toEqual({ count: 1_484_566, cursor: at(100), capped: false, reanchored: true });
+      });
+
+      it('keeps what it counted as a floor when the walk fails midway, so the next tick can continue', async () => {
+        fetchMock
+          .mockResolvedValueOnce(reject(PRUNED))
+          .mockResolvedValueOnce(page([at(101)], true))
+          .mockResolvedValueOnce(reject('boom'));
+        const r = await count('0xpkg::mod', { prevCount: 10, prevCursor: at(100) });
+        expect(r).toEqual({ count: 11, cursor: at(101), capped: true, reanchored: true });
+      });
+
+      it('stops at the page budget and reports a floor', async () => {
+        const budget = (EcosystemService as any).REANCHOR_MAX_PAGES;
+        (EcosystemService as any).REANCHOR_MAX_PAGES = 1;
+        try {
+          fetchMock.mockResolvedValueOnce(reject(PRUNED)).mockResolvedValueOnce(page([at(101)], true));
+          const r = await count('0xpkg::mod', { prevCount: 10, prevCursor: at(100) });
+          expect(r).toEqual({ count: 11, cursor: at(101), capped: true, reanchored: true });
+        } finally {
+          (EcosystemService as any).REANCHOR_MAX_PAGES = budget;
+        }
+      });
+
+      it.each([
+        ['is not JSON', 'cBroken'],
+        ['has no event position', Buffer.from('{"tx":"x"}').toString('base64')],
+      ])('counts nothing from a response cursor that %s', async (_label, broken) => {
+        fetchMock.mockResolvedValueOnce(reject(PRUNED)).mockResolvedValueOnce(page([broken]));
+        const r = await count('0xpkg::mod', { prevCount: 10, prevCursor: at(100) });
+        expect(r).toEqual({ count: 10, cursor: at(100), capped: true, reanchored: true });
+      });
+    });
   });
 
   // ---------- updateSendersForModule ----------
@@ -9407,7 +9477,7 @@ describe('EcosystemService', () => {
           {
             _id: '0xaddr1',
             moduleMetrics: [
-              { module: 'm1', events: 100, eventsCursor: 'c1' },
+              { module: 'm1', events: 100, eventsCursor: 'c1', eventsCapped: true, eventsGap: true },
               { module: 'm2', events: 0, eventsCursor: null },
             ],
           },
@@ -9441,11 +9511,11 @@ describe('EcosystemService', () => {
       ]);
 
       expect(map.size).toBe(4);
-      expect(map.get('0xaddr1::m1')).toEqual({ events: 100, eventsCursor: 'c1' });
-      expect(map.get('0xaddr1::m2')).toEqual({ events: 0, eventsCursor: null });
-      expect(map.get('0xaddr2::mX')).toEqual({ events: 7, eventsCursor: 'cX' });
+      expect(map.get('0xaddr1::m1')).toEqual({ events: 100, eventsCursor: 'c1', eventsCapped: true, eventsGap: true });
+      expect(map.get('0xaddr1::m2')).toEqual({ events: 0, eventsCursor: null, eventsCapped: false, eventsGap: false });
+      expect(map.get('0xaddr2::mX')).toEqual({ events: 7, eventsCursor: 'cX', eventsCapped: false, eventsGap: false });
       // Legacy fact: missing eventsCursor coerced to null.
-      expect(map.get('0xaddr3::mLegacy')).toEqual({ events: 50, eventsCursor: null });
+      expect(map.get('0xaddr3::mLegacy')).toEqual({ events: 50, eventsCursor: null, eventsCapped: false, eventsGap: false });
     });
 
     it('probeOnePackage on mainnet preserves a stored cursor across a dormant tick (prev exists, events=0, countEvents returns 0 delta)', async () => {
@@ -9496,6 +9566,31 @@ describe('EcosystemService', () => {
       // count and cursor preserved — same as last tick.
       expect(fact.moduleMetrics[0].events).toBe(1_484_566);
       expect(fact.moduleMetrics[0].eventsCursor).toBe('cMar15');
+    });
+
+    it.each([
+      ['a re-anchored count that was already a floor', { eventsCapped: true, eventsGap: false }, true, true],
+      ['a re-anchored count that was exact', { eventsCapped: false, eventsGap: false }, true, false],
+      ['a live cursor after an earlier gap', { eventsCapped: true, eventsGap: true }, false, true],
+      ['a live cursor after a passing failure', { eventsCapped: true, eventsGap: false }, false, false],
+    ])('probeOnePackage marks lost events: %s', async (_label, flags, reanchored, expectedGap) => {
+      jest.spyOn(service as any, 'fetchEntryFunctions').mockResolvedValue(new Map());
+      jest.spyOn(service as any, 'countEvents').mockResolvedValue({ count: 12, cursor: 'c2', capped: false, reanchored });
+      jest.spyOn(service as any, 'updateSendersForModule').mockResolvedValue(0);
+      jest.spyOn(service as any, 'sampleEventTypes').mockResolvedValue([]);
+      jest.spyOn(service as any, 'probeIdentityFields').mockResolvedValue({ identifiers: [], objectType: null });
+      jest.spyOn(service as any, 'probeTxEffects').mockResolvedValue({ identifiers: [], objectType: null });
+      jest.spyOn(service as any, 'updateTxCountForPackage').mockResolvedValue({ total: 0, capped: false });
+      jest.spyOn(service as any, 'captureObjectTypesForPackage').mockResolvedValue([]);
+      const fact = await (service as any).probeOnePackage(
+        { address: '0xgap', storageRebate: '0', modules: { nodes: [{ name: 'm' }] }, previousTransactionBlock: null },
+        new Map(),
+        new Date(),
+        'mainnet',
+        undefined,
+        new Map([['0xgap::m', { events: 10, eventsCursor: 'c1', ...flags }]]),
+      );
+      expect(fact.moduleMetrics[0]).toMatchObject({ events: 12, eventsCapped: expectedGap, eventsGap: expectedGap });
     });
 
     it('loadPreviousModuleStates returns an empty map when no packagefacts exist (first-ever tick / post-wipe)', async () => {
