@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { fmtNum, fmtIota } from '~/utils/format'
+import { isNew } from '~/utils/isNew'
 
 type UnattributedCluster = {
   deployer: string
@@ -22,6 +23,7 @@ type UnattributedCluster = {
   deployerAttributedProjects?: { slug: string; name: string; layer?: string; category?: string }[]
   deployerIsSender?: boolean
   insights: string[]
+  firstPublishedAt?: string | null
 }
 
 type EcosystemResponse = {
@@ -82,7 +84,7 @@ function explorerObjectTypeUrl(typ: string): string {
         <div class="eyebrow">
           <i class="fa-solid fa-circle-question" /> UNATTRIBUTED DEPLOYER
         </div>
-        <h1 class="addr">{{ cluster.deployer }}</h1>
+        <h1 class="addr">{{ cluster.deployer }} <NewBadge v-if="isNew(cluster.firstPublishedAt)" /></h1>
         <div class="head-links">
           <a :href="explorerAddressUrl(cluster.deployer)" target="_blank" rel="noopener" class="head-link">
             <i class="fa-solid fa-arrow-up-right-from-square" /> View on IOTA Explorer

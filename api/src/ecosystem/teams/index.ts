@@ -1,6 +1,6 @@
 import { Team, TeamDeployer } from './team.interface';
 
-import { poolsFinance, virtue, swirl, cyberperp, iotaroyale, magicsea, studio6ff4, studioB9cf } from './defi/_index';
+import { poolsFinance, virtue, swirl, cyberperp, realMarkets, iotaroyale, magicsea, studio6ff4, studioB9cf } from './defi/_index';
 import { tlip, twinFoundation, salus, seedlot } from './trade/_index';
 import { objectid, turingcerts } from './identity/_index';
 import { echoProtocol, layerzero, wormholeFoundation } from './bridges/_index';
@@ -27,6 +27,7 @@ export const ALL_TEAMS: Team[] = [
   virtue,
   swirl,
   cyberperp,
+  realMarkets,
   iotaroyale,
   magicsea,
   // Virtue-adjacent synthetic studios (Virtue-points primitive and a

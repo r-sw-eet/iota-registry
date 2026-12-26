@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { fmtNum, absoluteLogo } from '~/utils/format'
+import { isNewTeam } from '~/utils/isNew'
 
 type TeamProject = {
   slug: string
@@ -80,7 +81,7 @@ function projectLogoUrl(p: TeamProject): string | null {
           <span v-else class="initials">{{ initials(team.name) }}</span>
         </span>
         <div class="head-text">
-          <h1>{{ team.name }}</h1>
+          <h1>{{ team.name }} <NewBadge v-if="isNewTeam(team.projects)" /></h1>
           <div class="sub">
             <span>{{ aggregate.count }} project{{ aggregate.count === 1 ? '' : 's' }}</span>
             <span v-if="aggregate.l1">· {{ aggregate.l1 }} L1</span>

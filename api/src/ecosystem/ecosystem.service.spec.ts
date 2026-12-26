@@ -1228,6 +1228,7 @@ describe('EcosystemService', () => {
       const unattr = view.unattributed.find((c: any) => c.deployer === '0xdeployer2');
       expect(unattr).toBeDefined();
       expect(unattr.publishedAt).toBe('2026-04-20T10:07:00.000Z');
+      expect(unattr.firstPublishedAt).toBe('2026-04-20T10:07:00.000Z');
       expect(unattr.insights.find((s: string) => /Published \d+ min after AddrOnly/.test(s))).toBeTruthy();
     });
 
@@ -1331,6 +1332,33 @@ describe('EcosystemService', () => {
       expect(unattr.insights.find((s: string) => /MinMods/.test(s))).toBeUndefined();
     });
 
+    it('reports the oldest publish date of a cluster, so an update does not make it look new', async () => {
+      const pkg = (address: string, publishedAt?: Date) => ({
+        address,
+        deployer: '0xdeployer2',
+        storageRebateNanos: 1,
+        modules: ['lonely'],
+        moduleMetrics: [{ module: 'lonely', events: 0, eventsCapped: false, uniqueSenders: 0 }],
+        objectCount: 0,
+        fingerprint: null,
+        publishedAt,
+      });
+      const view = await (service as any).classifyFromRaw({
+        _id: 'raw-first-published',
+        packages: [
+          pkg('0x999ccc', new Date('2026-12-20T10:00:00Z')),
+          pkg('0x999aaa'),
+          pkg('0x999bbb', new Date('2026-05-01T10:00:00Z')),
+        ],
+        totalStorageRebateNanos: 3,
+        networkTxTotal: 1,
+        txRates: {},
+      });
+      const cluster = view.unattributed.find((c: any) => c.deployer === '0xdeployer2');
+      expect(cluster.firstPublishedAt).toBe('2026-05-01T10:00:00.000Z');
+      expect(cluster.publishedAt).toBe('2026-12-20T10:00:00.000Z');
+    });
+
     it('leaves publishedAt null on clusters whose packages predate the field (legacy snapshot)', async () => {
       const raw = {
         _id: 'raw-publish-legacy',
@@ -1353,6 +1381,7 @@ describe('EcosystemService', () => {
       const view = await (service as any).classifyFromRaw(raw);
       const unattr = view.unattributed[0];
       expect(unattr.publishedAt).toBeNull();
+      expect(unattr.firstPublishedAt).toBeNull();
       // No age-tag insight since we can't compute it
       expect(unattr.insights.find((s: string) => /Deployed (in the last 24 h|\d+ day)/.test(s))).toBeUndefined();
     });

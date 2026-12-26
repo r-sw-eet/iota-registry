@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { fmtNum, fmtIota, absoluteLogo, shortAddr } from '~/utils/format'
+import { isNew, isNewTeam } from '~/utils/isNew'
 import {
   ANNOUNCED_ENTRIES,
   compareAnnounced,
@@ -52,6 +53,7 @@ type UnattributedCluster = {
   modules: string[]
   sampleIdentifiers: string[]
   insights: string[]
+  firstPublishedAt?: string | null
   deployerAttributedProjects?: { slug: string; name: string }[]
 }
 
@@ -160,6 +162,7 @@ type TeamRow = {
   category: string
   subcategory: string | null
   categoryLabel: string
+  isNew: boolean
   projectCount: number
   packages: number
   transactions: number
@@ -202,6 +205,7 @@ const teamRows = computed<TeamRow[]>(() => {
       category,
       subcategory,
       categoryLabel: subcategory ? `${category} / ${subcategory}` : category,
+      isNew: isNewTeam(tps),
       projectCount: tps.length,
       packages: sum('packages'),
       transactions: sum('transactions'),
@@ -620,7 +624,10 @@ watchEffect(() => {
                     </span>
                   </NuxtLink>
                   <div class="proj-stack">
-                    <NuxtLink :to="`/project/${p.slug}`" class="proj-name">{{ p.name }}</NuxtLink>
+                    <span>
+                      <NuxtLink :to="`/project/${p.slug}`" class="proj-name">{{ p.name }}</NuxtLink>
+                      <NewBadge v-if="isNew(p.addedAt)" />
+                    </span>
                     <NuxtLink v-if="p.team" :to="`/team/${p.team.id}`" class="team-sub">{{ p.team.name }}</NuxtLink>
                     <span v-else class="team-sub dim">—</span>
                   </div>
@@ -722,7 +729,10 @@ watchEffect(() => {
                       <span v-else class="initials">{{ initials(t.name) }}</span>
                     </span>
                   </NuxtLink>
-                  <NuxtLink :to="`/team/${t.id}`" class="proj-name">{{ t.name }}</NuxtLink>
+                  <span>
+                    <NuxtLink :to="`/team/${t.id}`" class="proj-name">{{ t.name }}</NuxtLink>
+                    <NewBadge v-if="t.isNew" />
+                  </span>
                 </div>
               </td>
               <td>
@@ -793,11 +803,14 @@ watchEffect(() => {
               <td class="rank">{{ i + 1 }}</td>
               <td>
                 <div class="proj-stack">
-                  <NuxtLink
-                    :to="`/unattributed/${u.deployer}`"
-                    class="proj-name addr-link"
-                    :title="u.deployer"
-                  >{{ shortAddr(u.deployer) }}</NuxtLink>
+                  <span>
+                    <NuxtLink
+                      :to="`/unattributed/${u.deployer}`"
+                      class="proj-name addr-link"
+                      :title="u.deployer"
+                    >{{ shortAddr(u.deployer) }}</NuxtLink>
+                    <NewBadge v-if="isNew(u.firstPublishedAt)" />
+                  </span>
                   <span v-if="u.deployerAttributedProjects?.length" class="probably-hint">
                     <i class="fa-solid fa-wand-magic-sparkles" />
                     Probably:

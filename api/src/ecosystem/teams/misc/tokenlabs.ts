@@ -11,6 +11,7 @@ export const tokenlabs: Team = {
   deployers: [
     { address: '0x9bd84e617831511634d8aca9120e90b07ba9e4fd920029e1fe4c887fc8599841', network: 'mainnet' },
     { address: '0x5555679093281ffa85c51c24b55fc45ff0f1bb6a57c0bee2c61eae3d5b54ae7c', network: 'mainnet' },
+    { address: '0x89a5f5df176776170e46525f8cf8b87beabf9582d8013d6b5c6e72d42964477e', network: 'mainnet' },
   ],
   logo: '/logos/tokenlabs.ico',
   attribution: `
@@ -50,6 +51,8 @@ stake_entries (15 fn): stake, unstake, harvest, compound, compound_with_extra
 - **TLN Token** (\`0xb63c04714082f9edb86b4b8fd07f89f0afebb9e6a96dd1a360a810e17691b674\`) — the coin type.
 - **Liquid Staking v1 / v2** (\`0xe4abf8b6183c106282addbfb8483a043e1a60f1fd3dd91fb727fa284306a27fd\`, \`0x6ab984dfae09bbef27551765622a85f461e0b46629eee60807b6e5399c0f7f0f\`) — TokenLabs' vIOTA product.
 - **Simple Payment** (\`0xaa560ead3f1c756ac896b44585de0435e9761b8aeaf6cd6c9bf9a4fe8cec332b\`).
+
+**Swap pools \`0x89a5f5df176776170e46525f8cf8b87beabf9582d8013d6b5c6e72d42964477e\`** (added 2026-12-26) - published v1 of the \`pool\` contract that \`tokenlabs.network/swap\` uses. The admin wallet above published v2 and v3 of the same contract.
 
 StakePool inventory (7 live pools): TLN→IOTA rewards, TLN→TLN self-staking with compound, Pools Finance LP-token farms (CERT/CERT pair) → TLN rewards.
 

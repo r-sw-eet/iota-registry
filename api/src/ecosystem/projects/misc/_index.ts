@@ -9,6 +9,7 @@ export { tokenlabsStaking } from './tokenlabs-staking';
 export { tokenlabsVIota } from './tokenlabs-viota';
 export { tokenlabsTln } from './tokenlabs-tln';
 export { tokenlabsPayment } from './tokenlabs-payment';
+export { tokenlabsPool } from './tokenlabs-pool';
 export { nativeStaking } from './native-staking';
 export { iotaFramework } from './iota-framework';
 export { ifTesting } from './if-testing';

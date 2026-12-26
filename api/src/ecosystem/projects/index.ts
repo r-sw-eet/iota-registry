@@ -1,15 +1,15 @@
 import { ProjectDefinition } from './project.interface';
 
-import { poolsFinance, virtue, virtueStabilityPool, swirl, swirlV1, cyberperp, iotaroyale, clawSwapGateway, virtuePoints, multiAssetBank } from './defi/_index';
+import { poolsFinance, virtue, virtueStabilityPool, swirl, swirlV1, cyberperp, realMarkets, iotaroyale, clawSwapGateway, virtuePoints, multiAssetBank } from './defi/_index';
 import { tlip, twinImmutableProof, notarization, iotaAssetFramework, iotaAccreditationRegistry, traceability, salus, truvid, seedlotLakeToba } from './trade/_index';
 import { identityFull, identityWot, objectid, credentials, iotaNames, iotaLink, carNft, turingcerts } from './identity/_index';
 import { echoProtocolBridge, layerZero, layerZeroWorkers, layerZeroPriceFeed, layerZeroOft, layerZeroCounterExample, wormhole } from './bridges/_index';
-import { pythOracle, switchboardOracle, kamuiVrf } from './oracles/_index';
+import { pythOracle, pythLazer, switchboardOracle, kamuiVrf } from './oracles/_index';
 import { nftLaunchpad, tradeport, tradeportEarlyMover, nftCollections, healthyGang, ghostLights, tanapaz, tomaRajadao, tranquilidadeDrops, studioCb69Aggregate, gamiflyAylab, gamiflyIsla, gamiflyOtterfly, gamiflyChamillion, iotaPunks, ogApe, lilApe, lumis, phishingSpray49c4, iotaEstoicos, ctrlvAgents, numberOneFreeNft, twinNft } from './nft/_index';
 import { chess, ticTacToe, game2048, iotaFlip, lostCrusaderArcaneDust, lostCrusaderReviveSpells } from './games/_index';
 import {
   clawnera, vault, tokenSale, izipublish, giftDrop, liquidlink, boltEarth,
-  tokenlabsStaking, tokenlabsVIota, tokenlabsTln, tokenlabsPayment,
+  tokenlabsStaking, tokenlabsVIota, tokenlabsTln, tokenlabsPayment, tokenlabsPool,
   nativeStaking, iotaFramework, ifTesting, stardustMigratedTokens, krillTube, giveRep,
   carbonCredits,
   stardustFramework, legacyMigrationHistory, iotaEvmAnchor,
@@ -35,7 +35,7 @@ export const ALL_PROJECTS: ProjectDefinition[] = [
   // TVL under the existing first-wins dedup. Deployers are disjoint so match
   // order is otherwise irrelevant.
   swirl, swirlV1,
-  cyberperp, iotaroyale,
+  cyberperp, realMarkets, iotaroyale,
   clawSwapGateway,
   // Virtue-adjacent synthetic-studio rows (disjoint deployers from `virtue`
   // itself — their own match rules pin `studio-6ff4` and `studio-b9cf` so
@@ -78,7 +78,7 @@ export const ALL_PROJECTS: ProjectDefinition[] = [
   wormhole,
 
   // Oracles
-  pythOracle, switchboardOracle,
+  pythOracle, pythLazer, switchboardOracle,
   // Kamui VRF by Mangekyou Labs — single-package VRF primitive at
   // `0xc871ca37…`. Deployer-pinned + module-name-guarded.
   kamuiVrf,
@@ -135,7 +135,7 @@ export const ALL_PROJECTS: ProjectDefinition[] = [
   // ShortAktien — My2Cents v1 (`twitter` module) + v2 (`twitter_v2`),
   // package-pinned. Disjoint deployers, no overlap with any other team.
   my2centsV1, my2centsV2,
-  tokenlabsStaking, tokenlabsVIota, tokenlabsTln, tokenlabsPayment,
+  tokenlabsStaking, tokenlabsVIota, tokenlabsTln, tokenlabsPayment, tokenlabsPool,
   nativeStaking, iotaFramework,
   stardustMigratedTokens,
   krillTube,

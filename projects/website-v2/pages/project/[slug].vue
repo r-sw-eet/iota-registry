@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { fmtNum, fmtIota, shortAddr, relativeTime, absoluteLogo } from '~/utils/format'
+import { isNew } from '~/utils/isNew'
 
 type Project = {
   slug: string
@@ -144,6 +145,7 @@ function explorerAddr(addr: string): string {
         <div class="head-text">
           <div class="title-row">
             <h1>{{ project.name }}</h1>
+            <NewBadge v-if="isNew(project.addedAt)" />
           </div>
           <div class="sub">
             <span v-if="project.categoryLabel">{{ project.categoryLabel }}</span>

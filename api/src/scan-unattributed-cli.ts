@@ -326,6 +326,7 @@ async function main() {
       deployerAttributedProjects: [],
       deployerIsSender: false,
       insights: [],
+      firstPublishedAt: null,
       publishedAt: null,
     });
   }

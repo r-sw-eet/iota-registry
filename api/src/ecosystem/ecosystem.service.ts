@@ -196,6 +196,8 @@ export interface UnattributedCluster {
    * clusters.
    */
   insights: string[];
+  /** ISO-8601 publish time of the cluster's oldest package. Captures run every 2h, so this is also when we found it. */
+  firstPublishedAt: string | null;
   /** ISO-8601 timestamp of the latest package's publish TX in this cluster. `null` for framework packages / legacy snapshots. */
   publishedAt: string | null;
 }
@@ -471,7 +473,7 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
    * Registry-only edits (adding a project, renaming a team) do NOT need a
    * bump — `ALL_PROJECTS` / `ALL_TEAMS` are already in the hash input.
    */
-  private static readonly CLASSIFIER_VERSION = 10;
+  private static readonly CLASSIFIER_VERSION = 11;
 
   /**
    * In-process 10-min TTL cache for DefiLlama's `/protocols` response. The
@@ -4489,6 +4491,7 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
         const t = new Date(p.publishedAt).getTime();
         if (latestClusterPublishedMs === null || t > latestClusterPublishedMs) latestClusterPublishedMs = t;
       }
+      const firstPublishedAt = facts.find((p) => p.publishedAt)?.publishedAt ?? null;
       const latestPublishedAt = latestClusterPublishedMs !== null ? new Date(latestClusterPublishedMs) : null;
 
       // Cross-cluster publish-time pairing — find attributed projects that
@@ -4593,6 +4596,7 @@ export class EcosystemService implements OnModuleInit, OnApplicationShutdown {
         deployerAttributedProjects,
         deployerIsSender,
         insights,
+        firstPublishedAt: firstPublishedAt ? new Date(firstPublishedAt).toISOString() : null,
         publishedAt: latestPublishedAt?.toISOString() ?? null,
       });
     }
