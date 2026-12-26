@@ -234,29 +234,6 @@ const filteredSortedTeams = computed(() => {
   })
 })
 
-const networkTotals = computed(() => {
-  const list = epochs.value ?? []
-  const totalTxs = list.reduce((s, e) => s + (e.epochTransactions ?? 0), 0)
-  const totalGasBurned = list.reduce((s, e) => s + (e.epochGasBurned ?? 0), 0)
-  const latestStorage = list.length ? list[list.length - 1].storageFundTotal : 0
-  return { totalTxs, totalGasBurned, latestStorage, epochs: list.length }
-})
-
-const gasBurnChart = computed(() => {
-  const list = (epochs.value ?? []).slice(-30)
-  return {
-    values: list.map(e => e.epochGasBurned ?? 0),
-    labels: list.map(e => `E${e.epoch}`),
-  }
-})
-const storageChart = computed(() => {
-  const list = (epochs.value ?? []).slice(-30)
-  return {
-    values: list.map(e => e.storageFundTotal ?? 0),
-    labels: list.map(e => `E${e.epoch}`),
-  }
-})
-
 const allProjects = computed<Project[]>(() => [
   ...(ecosystem.value?.l1 ?? []),
 ])
@@ -944,63 +921,8 @@ watchEffect(() => {
 
       <!-- Network -->
       <div v-if="tab === 'network'" class="network-wrap">
-        <div class="net-tiles">
-          <div class="net-tile">
-            <span class="lb">Transactions</span>
-            <span class="vl">{{ fmtNum(networkTotals.totalTxs) }}</span>
-            <span class="dl">across {{ networkTotals.epochs }} epochs</span>
-          </div>
-          <div class="net-tile">
-            <span class="lb">Gas burned</span>
-            <span class="vl">{{ fmtIota(networkTotals.totalGasBurned) }}</span>
-            <span class="dl">cumulative</span>
-          </div>
-          <div class="net-tile">
-            <span class="lb">Storage fund</span>
-            <span class="vl">{{ fmtIota(networkTotals.latestStorage) }}</span>
-            <span class="dl">latest epoch</span>
-          </div>
-        </div>
-
-        <div class="net-grid">
-          <div class="net-card">
-            <div class="net-card-head">
-              <h3>Transactions per epoch</h3>
-              <span class="hint">LAST 30 EPOCHS</span>
-            </div>
-            <ChartsAreaChart
-              :data="epochChartData.values"
-              :x-labels="epochChartData.labels"
-              label="Txs / epoch"
-              :height="220"
-            />
-          </div>
-          <div class="net-card">
-            <div class="net-card-head">
-              <h3>Gas burned per epoch</h3>
-              <span class="hint">LAST 30 EPOCHS · IOTA</span>
-            </div>
-            <ChartsAreaChart
-              :data="gasBurnChart.values"
-              :x-labels="gasBurnChart.labels"
-              label="Gas burned (IOTA)"
-              :height="220"
-            />
-          </div>
-          <div class="net-card">
-            <div class="net-card-head">
-              <h3>Storage fund total</h3>
-              <span class="hint">LAST 30 EPOCHS · IOTA</span>
-            </div>
-            <ChartsAreaChart
-              :data="storageChart.values"
-              :x-labels="storageChart.labels"
-              label="Storage fund (IOTA)"
-              :height="220"
-            />
-          </div>
-        </div>
-
+        <NetworkTotals :epochs="epochs ?? []" />
+        <NetworkEpochCharts :epochs="epochs ?? []" />
       </div>
     </template>
   </div>
@@ -1105,70 +1027,6 @@ watchEffect(() => {
   margin: 0 0 16px;
   letter-spacing: -0.01em;
 }
-.net-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.net-tile {
-  border: 1px solid var(--border, #1C2740);
-  border-radius: 12px;
-  padding: 16px 18px;
-  background: var(--surface, #111A2B);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.net-tile .lb {
-  font-family: var(--font-mono, 'JetBrains Mono', monospace);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-mute, #94a3b8);
-}
-.net-tile .vl {
-  font-family: var(--font-mono, 'JetBrains Mono', monospace);
-  font-size: 22px;
-  color: var(--text, #F1F5F9);
-  font-weight: 600;
-}
-.net-tile .dl {
-  font-size: 11px;
-  color: var(--text-mute, #94a3b8);
-}
-
-.net-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-  gap: 14px;
-}
-.net-card {
-  border: 1px solid var(--border, #1C2740);
-  border-radius: 12px;
-  padding: 16px;
-  background: var(--surface, #111A2B);
-}
-.net-card-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-.net-card-head h3 {
-  font-family: var(--font-serif, 'Instrument Sans', sans-serif);
-  font-size: 14px;
-  margin: 0;
-  color: var(--text, #F1F5F9);
-  font-weight: 500;
-}
-.net-card-head .hint {
-  font-family: var(--font-mono, 'JetBrains Mono', monospace);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  color: var(--text-mute, #94a3b8);
-}
-
 .epoch-chart {
   flex: 1 1 auto;
   min-height: 0;
